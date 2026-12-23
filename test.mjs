@@ -148,3 +148,5 @@ for(const tag of ['property="og:description"', 'name="twitter:description"', 'na
 for(const tag of ['property="og:title"', 'name="twitter:title"']){
  assert.ok(rootPage.includes(tag+' content="Spotted! · PPW &amp; ACES Nature Hunt"'))
 }
+assert.match(context.removeButton('Sam & Jo',''),/aria-label="Remove Sam &amp; Jo".*<circle/)
+assert.doesNotMatch(context.removeButton('Sam',''),/>Remove</)

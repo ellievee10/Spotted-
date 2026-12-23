@@ -117,7 +117,19 @@ ${online?`<h3>Group play</h3><p>Each phone needs Wi-Fi or cellular data. One per
 <p>Tap <b>Log a find</b>. Choose a category and enter a species or description. Save uncertain finds for zero points. Tap <b>Edit</b> before time runs out to update them.</p>
 <p>Once you’ve checked the species, choose <b>Yes, I checked it</b>, enter your source and choose 1–10 points. Agree on points as a group. Count each species once per team, even under different names.</p>
 <p>Highest score wins. Ties share the win. Tap <b>Save journal &amp; return</b> to keep the results on this device.</p>`+guides)}
-function friends(){pop('Friends','<p>Save nicknames on this device. Adding a friend here does not invite them or grant site access.</p><form class="row" onsubmit="addFriend(event)"><input id="pal" aria-label="Nickname" placeholder="Nickname" maxlength=30 required><button class="active" style="flex:0">Add</button></form>'+pals.map((n,i)=>`<div class="line item"><b>${esc(n)}</b>${g||mode===null||step!==(mode===2?2:1)?'':`<button onclick="pick(${i})">Select</button>`}<button class="link" onclick="pals.splice(${i},1);put('friends',pals);friends()">Remove</button></div>`).join(''))}
+function removeButton(name,action){
+ const label=esc('Remove '+name)
+ return `<button type="button" class="remove-person" title="${label}" aria-label="${label}" onclick="${action}"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9 9l6 6m0-6-6 6"/></svg></button>`
+}
+function updatePlayer(input,i){
+ names[i]=input.value
+ const remove=input.nextElementSibling
+ if(remove){
+ remove.title='Remove '+(input.value.trim()||'player '+(i+1))
+ remove.setAttribute('aria-label',remove.title)
+ }
+}
+function friends(){pop('Friends','<p>Save nicknames on this device. Adding a friend here does not invite them or grant site access.</p><form class="row" onsubmit="addFriend(event)"><input id="pal" aria-label="Nickname" placeholder="Nickname" maxlength=30 required><button class="active" style="flex:0">Add</button></form>'+pals.map((n,i)=>`<div class="line item player-row"><b>${esc(n)}</b>${g||mode===null||step!==(mode===2?2:1)?'':`<button onclick="pick(${i})">Select</button>`}${removeButton(n,`pals.splice(${i},1);put('friends',pals);friends()`)}</div>`).join(''))}
 function addFriend(e){e.preventDefault();let n=$('pal').value.trim();if(!n||pals.some(p=>p.toLowerCase()===n.toLowerCase()))return msg('Choose a new nickname.');pals.push(n);put('friends',pals);friends()}
 function pick(i){if(mode)names[0]=pals[i];else if(!names.includes(pals[i])){let j=names.indexOf('');if(j<0)names.push(pals[i]);else names[j]=pals[i]}modal.close();home()}
 const backButton=(fn,label='Back')=>`<button type="button" class="back-button" onclick="${fn}"><svg aria-hidden="true" focusable="false" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>${label}</button>`
@@ -171,7 +183,7 @@ function home(){
  if(step===nameStep){
  body=`<h2>${mode?'What’s your name?':'Who’s playing?'}</h2>
  <p>${mode?'Use a nickname or team name. Each phone gets one score.':'Add a name for each player or team. Everyone will use this phone.'}</p>
- ${players.map((n,i)=>`<div class=line><input aria-label="Player ${i+1}" value="${esc(n)}" oninput="names[${i}]=this.value" maxlength=30 placeholder="Player or team ${i+1}" required>${!mode&&names.length>1?button('Remove','names.splice('+i+',1);home()'):''}</div>`).join('')}
+ ${players.map((n,i)=>`<div class="line player-row"><input aria-label="Player ${i+1}" value="${esc(n)}" oninput="updatePlayer(this,${i})" maxlength=30 placeholder="Player or team ${i+1}" required>${!mode&&names.length>1?removeButton(n.trim()||'player '+(i+1),'names.splice('+i+',1);home()'):''}</div>`).join('')}
  ${!mode?button('＋ Add player or team',"names.push('');home()"):''}<button type=button class=link onclick="friends()">Saved names</button>
  ${host?accessNote:''}`
  action=joining?'Review walk':'Choose walk length'
