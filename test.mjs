@@ -85,6 +85,7 @@ const invited={...browser,location:{protocol:'https:',hash:'#join=abcdefgh'}}
 runInNewContext(readFileSync('app.js','utf8'),invited)
 assert.match(elements.page.innerHTML,/Play Spotted!.*nature hunt.*nickname/s)
 assert.match(elements.page.innerHTML,/id=code value="ABCDEFGH"/)
+assert.match(invited.document.getElementById('page').innerHTML,/Pollinator PowerWorks.*Ron Martino.*ACES/s)
 console.log('play options, lobby and invite tests passed')
 ui("g={teams:['A'],finds:[],end:Date.now()+60000,owner:true};render()")
 assert.match(elements.page.innerHTML,/showIntro\(\)/)
@@ -139,3 +140,8 @@ const ico=readFileSync('favicon.ico')
 assert.equal(ico.readUInt16LE(2),1)
 assert.deepEqual(Array.from({length:ico.readUInt16LE(4)},(_,i)=>ico[6+i*16]),[16,32,48,64])
 console.log('Social card and favicon tests passed')
+const credit='Brought to you by Pollinator PowerWorks. Concept by Ron Martino of ACES.'
+assert.ok(text.includes(credit))
+for(const tag of ['property="og:description"', 'name="twitter:description"', 'name="description"']){
+ assert.ok(rootPage.includes(tag+' content="'+credit))
+}

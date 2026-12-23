@@ -85,7 +85,9 @@ Join a ${room.minutes}-minute nature hunt. Look for birds, plants and other wild
 Open the link and enter a nickname before the host starts. No download or account needed.
 
 ${link}
-Walk code: ${room.code}`
+Walk code: ${room.code}
+
+Brought to you by Pollinator PowerWorks. Concept by Ron Martino of ACES.`
 }
 async function copyInvite(){
  const text=invitationText(g)
@@ -168,7 +170,8 @@ function home(){
  body=`${invite()?`<div class=tag>You're invited</div><h2>Play Spotted!</h2>
  <p><strong id=invitationHost>Join your friends for a nature hunt.</strong></p>
  <p>On your walk, look for birds, plants, trees, fungi and insects. Identify different species to earn points. Highest score wins!</p>
- <p>Your code is filled in. Choose a nickname and tap <b>Join walk</b> before the host starts. You’ll need internet, but no account or download.</p>`:'<h2>What’s the walk code?</h2><p>Ask the host for the eight-character code. Join before the timer starts.</p>'}
+ <p>Your code is filled in. Choose a nickname and tap <b>Join walk</b> before the host starts. You’ll need internet, but no account or download.</p>
+ <small>Brought to you by <a href="https://www.pollinatorpowerworks.org/" target="_blank" rel="noopener noreferrer">Pollinator PowerWorks</a>. Concept by Ron Martino of <a href="https://www.aces-alliance.org/" target="_blank" rel="noopener noreferrer">ACES</a>.</small>`:'<h2>What’s the walk code?</h2><p>Ask the host for the eight-character code. Join before the timer starts.</p>'}
  <label>Walk code<input id=code value="${esc(walkCode)}" oninput="walkCode=this.value" maxlength=8 minlength=8 required spellcheck=false placeholder="8 characters" autocapitalize=characters></label>${accessNote}`
  action='Enter your name'
  }else if(step===2){
