@@ -130,11 +130,11 @@ console.log('Vercel multiplayer controls passed')
 const text=ui("invitationText({teams:['Ellie'],minutes:30,code:'ABCDEFGH'})")
 assert.match(text,/Ellie invited you.*30-minute nature hunt.*nickname.*#join=ABCDEFGH.*Walk code: ABCDEFGH/s)
 console.log('invitation and limited room preview passed')
-const preview=readFileSync('spotted-og.png')
+const preview=readFileSync('spotted-ppw-aces.png')
 assert.equal(preview.readUInt32BE(16),1200)
 assert.equal(preview.readUInt32BE(20),630)
 for(const tag of ['property="og:image"','name="twitter:image"']){
- assert.ok(rootPage.includes(tag+' content="https://spotted-mauve.vercel.app/spotted-og.png"'))
+ assert.ok(rootPage.includes(tag+' content="https://spotted-mauve.vercel.app/spotted-ppw-aces.png"'))
 }
 const ico=readFileSync('favicon.ico')
 assert.equal(ico.readUInt16LE(2),1)
@@ -144,4 +144,7 @@ const credit='Brought to you by Pollinator PowerWorks. Concept by Ron Martino of
 assert.ok(text.includes(credit))
 for(const tag of ['property="og:description"', 'name="twitter:description"', 'name="description"']){
  assert.ok(rootPage.includes(tag+' content="'+credit))
+}
+for(const tag of ['property="og:title"', 'name="twitter:title"']){
+ assert.ok(rootPage.includes(tag+' content="Spotted! · PPW &amp; ACES Nature Hunt"'))
 }
