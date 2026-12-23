@@ -67,6 +67,11 @@ assert.match(elements.page.innerHTML,/Start walk on this phone/)
 ui("g={teams:['A'],finds:[],end:Date.now()+60000,owner:true};render()")
 assert.match(elements.page.innerHTML,/One phone · no walk code/)
 elements.modal.showModal=()=>{}
+ui('friends()')
+assert.match(elements.modal.innerHTML,/type="submit" class="add-friend" aria-label="Add friend"/)
+elements.pal={value:'Josie'}
+ui('addFriend({preventDefault(){}})')
+assert.match(elements.modal.innerHTML,/Remove Josie/)
 for(let i=0;i<7;i++){
  assert.ok(elements.page.innerHTML.includes('entry(null,'+i+')'))
  ui('entry(null,'+i+')')
