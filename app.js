@@ -1,76 +1,26 @@
 const $=id=>document.getElementById(id),page=$('page'),modal=$('modal')
 function landscape(){
- let seed=47
- const rand=()=> (seed=seed*16807%2147483647)/2147483647
- const ink='#163d36',paper='#fff0cb'
- let s=''
- function line(d,c=ink,w=1,fill='none'){
-  s+='<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+fill+'"/>'
- }
- // Cut branches and needles into a reusable fir silhouette.
- s+='<defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter><g id="fir">'
- line('M0 0L3 150H-3Z',ink,1,ink)
- for(let y=5;y<139;y+=4){
-  for(let dir of [-1,1]){
-   const x=dir*(4+y*.22)*(.55+rand()*.6)
-   line(`M0 ${y}Q${x*.7} ${y+11} ${x} ${y+10}L${x*.62} ${y+11}L${x} ${y+14}L0 ${y+8}Z`,ink,.9,ink)
-   for(let j=1;j<8;j++){
-    const a=x*j/8,b=y+5+j
-    line(`M${a} ${b}l${dir*(3+rand()*4)} ${rand()*9-4}`,ink,1.2)
-   }
-   if(dir<0)line(`M0 ${y+3}q${x*.32} 5 ${x*.77} 7`,paper,.58)
-  }
- }
- line('M-1 55L-1.4 149',paper,.7)
- s+='</g></defs>'
- // Radiating sun and fine parallel cuts in the sky.
- for(let i=0;i<180;i++){
-  let t=i*Math.PI/180,dx=Math.cos(t),dy=-Math.sin(t),len=110+rand()*190
-  line(`M${531+dx*47} ${239+dy*47}l${dx*len} ${dy*len}`,'#b4783a',i%4?.48:1.2)
- }
- for(let y=16;y<252;y+=4){
-  let gap=Math.max(0,170-y*.97)
-  for(let x=0;x<1000;x+=35+rand()*28){
-   if(Math.abs(x-500)>gap+40)line(`M${x} ${y}q24 1 47 0`,'#986035',.38+rand()*.35)
-  }
- }
- s+='<circle cx="531" cy="239" r="46" fill="#f3bc65" stroke="#a26034" stroke-width="1.5"/>'
- for(let y=0;y<44;y+=3){let dx=Math.sqrt(46*46-y*y);line(`M${531-dx} ${239+y}h${2*dx}`,'#ac572c',.9)}
- for(let j=0;j<3;j++){
-  let ridge=[],d='M0 360'
-  for(let x=0;x<=1000;x+=3){
-   const y=255+j*28-Math.abs(500-x)*.211+Math.sin(x/51+j*3)*19+Math.sin(x/23+j)*8+rand()*5
-   ridge.push([x,y]);d+='L'+x+' '+y
-  }
-  line(d+'L1000 360Z',ink,1.4,['#e6c796','#b2b293','#628574'][j])
-  for(let [x,y] of ridge){
-   const h=15+rand()*61
-   line(`M${x} ${y+2}q-7 15 ${-h*.68} ${h}`,ink,.55+j*.29)
-   if(j===2)line(`M${x} ${y-4-rand()*17}l-3 29h6Z`,ink,.8,ink)
-  }
- }
- line('M0 320H1000V410H0Z',ink,1,paper)
- for(let y=322;y<410;y+=2){
-  for(let x=257;x<745;x+=rand()*47+18){
-   line(`M${x} ${y}q12 -1 ${10+rand()*43} 0`,Math.abs(x-520)<35?'#c68340':ink,.4+rand())
-  }
- }
- for(let side of [-1,1]){
-  s+='<g transform="translate(500 0) scale('+side+' 1)">'
-  line('M-60 410L108 383 17 369 162 348 87 331 510 265V410Z',ink,1,ink)
-  for(let y=335;y<410;y+=3)line(`M${139+rand()*74} ${y}l${rand()*90} -4`,paper,.75)
-  for(let i=0;i<25;i++){
-   const x=96+i*17,h=(x-53)*(.42+rand()*.78)
-   s+='<use href="#fir" transform="translate('+x+' '+(351-h)+') scale('+h/150+')"/>'
-  }
-  s+='</g>'
- }
- for(let [x,y,k] of [[603,160,.63],[644,131,.93],[687,145,.45],[383,169,.53]]){
-  s+='<path transform="translate('+x+' '+y+') scale('+k+')" fill="'+ink+'" d="M-22-8Q-6-6 0 0Q6-9 20-11Q7-5 0 6Q-8-2-22-8"/>'
- }
- $('art').innerHTML=s.replace(/(\d+\.\d{2})\d+/g,'$1')+'<rect width="100%" height="100%" filter="url(#grain)" opacity=".19" style="mix-blend-mode:multiply"/>'
+ let seed=47,r=()=> (seed=seed*16807%2147483647)/2147483647
+ let s='<defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/></filter><path id="pine" d="M0 0l-9 27 4-2-10 21 6-3-13 25 9-4-15 28 25-6v14h6V86l25 6-14-26 8 3-13-26 7 4-11-23 5 3Z"/></defs><circle cx="552" cy="253" r="62" fill="#fff2b7"/>'
+ const path=(d,c)=>s+='<path fill="'+c+'" d="'+d+'"/>'
+ for(let i=0;i<20;i++){let x=r()*1000,y=70+r()*165;path('M'+x+' '+y+'q35 -9 58 -5q14 -14 46 0l44 5Z','#fff3cb77')}
+ for(let j=0;j<4;j++){
+ let c=['#d28350','#96664b','#507062','#27554a'][j],d='M0 410'
+ for(let x=0;x<=1000;x+=5){
+ let y=248+j*26-Math.abs(500-x)*.18+Math.sin(x/51+j*3)*21+Math.sin(x/23+j)*9+r()*6
+ d+='L'+x+' '+y
+ if(j>1){let h=(8+r()*34)*(1+Math.abs(x-500)/500);s+='<use href="#pine" transform="translate('+x+' '+(y-h*.8)+') scale('+h/100+')" fill="'+c+'"/>'}
+ }path(d+'L1000 410Z',c)}
+ path('M0 324H1000V410H0Z','#eda15e')
+ for(let i=0;i<90;i++){let x=373+r()*258,y=325+r()*85;path('M'+x+' '+y+'h'+(r()*60)+'l-7 2h-39Z',Math.abs(x-548)<40?'#ffe6a2':'#cc764a')}
+ for(let j of [-1,1]){
+ s+='<g transform="translate(500 0) scale('+j+' 1)">'
+ path('M-60 410L90 379 24 371 150 344 72 334 510 276V410Z','#133e35')
+ for(let i=0;i<66;i++){let x=110+r()*420,h=(x-74)*(.28+r()*.85);s+='<use href="#pine" transform="translate('+x+' '+(366-h)+') scale('+h/100+')" fill="#133e35"/>'}
+ s+='</g>'}
+ for(let [x,y,k] of [[645,128,.8],[663,106,1],[686,148,.58],[706,118,.42]])s+='<path transform="translate('+x+' '+y+') scale('+k+')" fill="#193e33" d="M-20-6Q-6-6 0 0Q6-9 20-11Q7-5 0 6Q-8-2-20-6"/>'
+ $('art').innerHTML=s+'<rect width="100%" height="100%" filter="url(#grain)" opacity=".14" style="mix-blend-mode:multiply"/>'
 }
-
 landscape()
 const cats=['Birds','Flowers & plants','Trees','Fungi','Insects','Tracks & signs','Mosses, lichens & ferns']
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
