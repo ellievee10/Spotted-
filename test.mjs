@@ -1,0 +1,104 @@
+import {api} from './server.mjs'
+import assert from 'node:assert/strict'
+let state,version=0
+const store={async get(){let data=state;return data&&{etag:String(version),json:async()=>JSON.parse(data)}},async put(k,v,{onlyIf}){if(state&&onlyIf.etagMatches!==String(version))return null;state=v;version++;return true}}
+const a=crypto.randomUUID(),b=crypto.randomUUID()
+let {code}=await api({action:'host',key:a,name:'A',minutes:60},store)
+const run=(action,key,other={})=>api({code,action,key,...other},store)
+await run('join',b,{name:'B'})
+await assert.rejects(run('start',b))
+await run('start',a)
+const find={cat:2,name:'Test',source:'Guide',points:3}
+await Promise.all([a,b].map(key=>run('save',key,{...find,id:crypto.randomUUID()})))
+assert.equal((await run('read',a)).finds.length,2)
+await assert.rejects(run('save',a,{...find,id:crypto.randomUUID()}))
+await assert.rejects(run('save',a,{...find,id:crypto.randomUUID(),name:'X',source:''}))
+await run('finish',a)
+await assert.rejects(run('save',b,{...find,id:crypto.randomUUID(),name:'Y'}))
+console.log('group tests passed')
+for(const minutes of [30,60,90]){
+ state=undefined
+ const room=await api({action:'host',key:a,name:'Host',minutes},store)
+ assert.match(room.code,/^[A-Z2-9]{8}$/)
+ const start=await api({action:'start',key:a,code:room.code},store)
+ assert.equal(start.end-start.now,minutes*60000)
+ await assert.rejects(api({action:'join',name:'Late',key:b,code:room.code},store),/Joining is closed/)
+}
+state=undefined
+await assert.rejects(api({action:'host',key:a,name:'Host',minutes:75},store),/duration/)
+console.log('duration and join tests passed')
+import {readFileSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
+const elements={}
+const context={window:{scrollTo(){}},document:{getElementById:id=>id==='clock'?null:elements[id]??={}},location:{protocol:'file:'},localStorage:{getItem:()=>null,setItem(){}},crypto,setInterval(){}}
+runInNewContext(readFileSync('app.js','utf8'),context)
+context.resumeWalk()
+const finds=[{i:0,cat:0,points:0},{i:1,cat:1,points:3}]
+assert.equal(context.checklist(finds,0).count,0)
+finds[0].points=1
+finds.push({i:0,cat:0,points:4},{i:0,cat:5,points:7})
+assert.equal(context.checklist(finds,0).count,1)
+assert.equal(context.checklist(finds,0).hits[5],true)
+assert.equal(context.checklist(finds,1).count,1)
+for(let cat=1;cat<=4;cat++)finds.push({i:0,cat,points:1})
+assert.equal(context.checklist(finds,0).count,5)
+runInNewContext("g={teams:['A','B'],finds:[{i:1,name:'test',cat:0,points:4,source:'guide'}],end:1};render()",context)
+assert.match(elements.page.innerHTML,/Trail champion.*B.*4 points/s)
+assert.match(elements.page.innerHTML,/A · 0 of 5/)
+console.log('checklist and results tests passed')
+const browser={...context,navigator:{},window:{scrollTo(){},addEventListener(){}},location:{protocol:'https:',hash:''}}
+const ui=script=>runInNewContext(script,browser)
+ui(readFileSync('app.js','utf8'))
+assert.equal(elements.credits.hidden,false)
+ui('resumeWalk()')
+assert.match(elements.page.innerHTML,/One phone.*Host a walk.*Join by code/s)
+ui('choose(0)')
+assert.match(elements.page.innerHTML,/onclick="choose\(null\)"><svg aria-hidden="true".*?<\/svg>Back<\/button>/)
+assert.match(elements.page.innerHTML,/Who’s playing/)
+ui("names=['Test'];advance({preventDefault(){}})")
+assert.match(elements.page.innerHTML,/How long will you walk/)
+assert.match(elements.page.innerHTML,/onclick="goStep\(step-1\)"><svg.*?<\/svg>Back<\/button>/)
+ui('minutes=30;advance({preventDefault(){}})')
+assert.match(elements.page.innerHTML,/30 minutes/)
+ui('goStep(2);goStep(3)')
+assert.match(elements.page.innerHTML,/Start walk on this phone/)
+ui("g={teams:['A'],finds:[],end:Date.now()+60000,owner:true};render()")
+assert.match(elements.page.innerHTML,/One phone · no walk code/)
+elements.modal.showModal=()=>{}
+for(let i=0;i<7;i++){
+ assert.ok(elements.page.innerHTML.includes('entry(null,'+i+')'))
+ ui('entry(null,'+i+')')
+ assert.ok(elements.modal.innerHTML.includes('value="'+i+'" selected>'+ui('esc(cats['+i+'])')))
+}
+assert.match(elements.modal.innerHTML,/onclick="describeAgain\(\)"><svg.*?<\/svg>Back to description<\/button>/)
+assert.match(ui('identificationTools(0)'),/Merlin/)
+assert.match(ui('identificationTools(1)'),/Pl@ntNet/)
+assert.match(ui('identificationTools(4)'),/Seek/)
+ui("g={teams:['A'],me:0,finds:[],end:0,minutes:30,owner:true,code:'ABCDEFGH'};render()")
+assert.match(elements.page.innerHTML,/Copy walk link.*Joined \(1\).*Start together/s)
+ui("g.owner=false;render()")
+assert.match(elements.page.innerHTML,/You’re in!/)
+assert.doesNotMatch(elements.page.innerHTML,/onclick="confirmStart/)
+const invited={...browser,location:{protocol:'https:',hash:'#join=abcdefgh'}}
+runInNewContext(readFileSync('app.js','utf8'),invited)
+assert.match(elements.page.innerHTML,/id=code value="ABCDEFGH"/)
+console.log('play options, lobby and invite tests passed')
+ui("g={teams:['A'],finds:[],end:Date.now()+60000,owner:true};render()")
+assert.match(elements.page.innerHTML,/showIntro\(\)/)
+const originalEnd=ui('g.end')
+ui('showIntro()')
+assert.equal(elements.enter.textContent,'Resume walk')
+assert.equal(elements.credits.hidden,false)
+ui('resumeWalk()')
+assert.equal(ui('g.end'),originalEnd)
+assert.match(elements.page.innerHTML,/What did you spot/)
+assert.match(context.sourcePicker(),/Choose a source/)
+assert.doesNotMatch(context.sourcePicker(),/ selected/)
+assert.match(context.sourcePicker('Pl@ntNet'),/value="Pl@ntNet" selected/)
+assert.match(context.sourcePicker('My guide'),/value="other" selected/)
+elements.source={value:'other'}
+elements.customSource={value:'  My guide '}
+assert.equal(context.checkedSource(),'My guide')
+elements.source.value='Field guide'
+assert.equal(context.checkedSource(),'Field guide')
+console.log('source dropdown tests passed')
