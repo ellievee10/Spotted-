@@ -26,13 +26,13 @@ Highest score wins and ties share the win. Use **Print badge** for a souvenir an
 ## How the software works
 
 - `index.html` contains the page and styles. `app.js` draws the landscape, manages forms, calculates scores and stores friends, photos and journal entries in browser storage. Clearing site data removes them.
-- `server.mjs` handles online play. A random code identifies a room. A separate browser key identifies each player. The host starts the shared countdown using server time. Visible clients refresh about every five seconds.
-- Room data includes nicknames, finds, sources and scores. Photos stay local unless you explicitly share them through your phone. Identification tools run separately. No suggestions are imported automatically. The server rejects rooms after 24 hours and removes expired records on the next request. This is not scheduled deletion.
+- `server.mjs` handles online play. A random code identifies a room. A separate browser key identifies each player. The host starts the shared countdown using server time. The lobby refreshes about every eight seconds. Active walks refresh about every 30 seconds. Tap Refresh for an immediate update.
+- Room data includes nicknames, finds, sources and scores. Photos stay local unless you explicitly share them through your phone. Identification tools run separately. No suggestions are imported automatically. Rooms close 24 hours after creation. Vercel Blob also schedules records for deletion one day after their last write.
 - `sw.js` caches the page for offline navigation. Online games require a connection. For a standalone game run the build below and open `dist/Spotted!.html` in a browser that supports local storage.
 
 ## Build and test
 
-Use Node.js 22 or later. No package installation is required.
+Use Node.js 22 or later. Run npm ci to install the Vercel server dependency.
 
 ```sh
 node --check app.js
@@ -40,7 +40,7 @@ node test.mjs
 node build.mjs
 ```
 
-The tests use an in-memory storage substitute. The build embeds the browser code in a Worker module at `dist/server/index.js`. Deploy with an R2 binding named BUCKET for online rooms. The private hosting manifest is omitted from GitHub. The multiplayer backend requires a Worker-compatible runtime and R2 storage. A static deployment alone cannot host group walks.
+The tests use an in-memory storage substitute. The build embeds the browser code in a Worker module at `dist/server/index.js`. For Vercel, deploy the repository root with the Other preset and a private Blob store connected to the project. The /api/game function uses BLOB_STORE_ID and Vercel OIDC. Keep the project root as the output directory. The separate Worker build uses an R2 binding named BUCKET. The standalone HTML supports one phone.
 
 ## Discovery checklist
 

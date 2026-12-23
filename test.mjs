@@ -104,7 +104,7 @@ assert.equal(context.checkedSource(),'Field guide')
 console.log('source dropdown tests passed')
 const rootPage=readFileSync('index.html','utf8')
 assert.ok(!/LOGO_DATA|SPONSOR_DATA|\/\*APP\*\//.test(rootPage))
-assert.match(rootPage,/<script src="app.js" data-static="true"><\/script>/)
+assert.match(rootPage,/<script src="app.js" data-api="\/api\/game"><\/script>/)
 for(const [,path] of rootPage.matchAll(/(?:src|href)="([^"]+\.(?:js|svg|png))"/g)){
  assert.ok(readFileSync(path.replace(/^\//,'')).length)
 }
@@ -114,3 +114,11 @@ staticPage.resumeWalk()
 assert.match(elements.page.innerHTML,/Who’s playing/)
 assert.doesNotMatch(elements.page.innerHTML,/Host a walk/)
 console.log('static entry point and assets passed')
+
+const publicPage={...browser,document:{...browser.document,currentScript:{dataset:{api:'/api/game'}}}}
+runInNewContext(readFileSync('app.js','utf8'),publicPage)
+publicPage.resumeWalk()
+assert.match(elements.page.innerHTML,/Host a walk.*Join by code/s)
+assert.equal(runInNewContext('vercelGame',publicPage),'/api/game')
+
+console.log('Vercel multiplayer controls passed')

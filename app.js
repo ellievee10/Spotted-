@@ -33,6 +33,7 @@ function pop(title,body){modal.innerHTML='<div class="line"><h2>'+title+'</h2><b
 let timeout
 function msg(s){if(modal.open){const alert=$('error');alert.textContent=s;alert.scrollIntoView({block:'center'});return}$('toast').textContent=s;clearTimeout(timeout);timeout=setTimeout(()=>$('toast').textContent='',4500)}
 const hosted=location.protocol!=='file:'
+const vercelGame=document.currentScript?.dataset?.api
 const online=hosted&&document.currentScript?.dataset?.static!=='true'
 const invite=()=>online&&/^#join=[A-Z2-9]{8}$/i.test(location.hash)?location.hash.slice(6).toUpperCase():''
 let step=1,walkCode=invite()
@@ -56,6 +57,7 @@ function showIntro(){
 function resumeWalk(){
  titleScreen(false)
  render()
+ if(g?.code)poll()
  window.scrollTo(0,0)
 }
 function choose(next){
@@ -76,13 +78,13 @@ function modeHelp(){
 }
 async function copyInvite(){
  const url=location.origin+location.pathname+'#join='+g.code
- try{await navigator.clipboard.writeText(url);msg('Link copied. It fills in the walk code for players with access.')}
- catch{pop('Copy this link','<p>Only people with site access can use this link.</p><input readonly aria-label="Walk link" onclick="this.select()" value="'+esc(url)+'">')}
+ try{await navigator.clipboard.writeText(url);msg('Walk link copied. Share it before you start.')}
+ catch{pop('Copy this link','<p>Give this link to your group before starting.</p><input readonly aria-label="Walk link" onclick="this.select()" value="'+esc(url)+'">')}
 }
 const hostHelp='Enter your nickname or team, choose a time and tap <b>Create walk code</b>. Give the eight-character code to your group. Wait for every name to appear before tapping <b>Start together</b>.'
 const joinHelp='Ask the host for the eight-character code. Enter a unique nickname or team and the code, then tap <b>Join walk</b> before the timer starts.'
 function rules(){pop('How to play',`${modeHelp()}<h3>One phone</h3><p>Add a name for each player or team. Choose 30, 60 or 90 minutes and tap <b>Start walk on this phone</b>. Pass the phone and select the right name for each find. No code needed.</p>
-${online?`<h3>Separate phones</h3><p>Each phone needs internet and access to Spotted! A code connects players to one walk. It cannot unlock a private site.</p><p><b>Host a walk.</b> ${hostHelp}</p><p><b>Join by code.</b> ${joinHelp}</p><p>Friends saves nicknames on this device. It doesn’t send invitations.</p>`:''}
+${online?`<h3>Separate phones</h3><p>Each phone needs internet. One person hosts. Everyone else enters the host’s code before the timer starts.</p><p><b>Host a walk.</b> ${hostHelp}</p><p><b>Join by code.</b> ${joinHelp}</p><p>Friends saves nicknames on this device. It doesn’t send invitations.</p>`:''}
 <h3>Find and score</h3><p>Look for a bird, plant, tree, fungus and insect. Tracks and mosses are optional. Photograph from a distance and leave everything in place.</p>
 <p>Tap <b>Log a find</b>. Choose a category and enter a species or description. Save uncertain finds for zero points. Tap <b>Edit</b> before time runs out to update them.</p>
 <p>Once you’ve checked the species, choose <b>Yes, I checked it</b>, enter your source and choose 1–10 points. Agree on points as a group. Count each species once per team, even under different names.</p>
@@ -147,7 +149,7 @@ function home(){
  }else{
  body=`<h2>${joining?'Ready to join?':host?'Ready to invite players?':'Ready to start?'}</h2><p class=item>${players.map(esc).join(' · ')}<br><b>${joining?'Walk code · '+esc(walkCode):minutes+' minutes'}</b></p>
  <p>${joining?'You’ll wait for the host to start the timer.':host?'Next, share your code and wait for everyone. Creating the code does not start the walk.':'Starting begins the timer. Tap a category like Birds to record your first find. Other phones cannot join.'}</p>
- ${mode?'<small>Only players with site access can join. Your group sees nicknames, finds and ID sources. Photos stay on your phone. Rooms expire after 24 hours.</small>':''}`
+ ${mode?'<small>Keep your code within your group. Your group sees nicknames, finds and ID sources. Photos stay on your phone. Rooms expire after 24 hours.</small>':''}`
  action=['Start walk on this phone','Create walk code','Join walk'][mode]
  }
  page.innerHTML=`<div class=line>${step>1?backButton('goStep(step-1)'):online?backButton('choose(null)'):button('Home','showIntro()')}<b>${title}</b></div>
@@ -158,9 +160,13 @@ async function remote(action,extra={}){
  if(busy){msg('Sync in progress. Try again in a moment.');return false}
  busy=true
  try{
- let res=await fetch('/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,key,code:g?.code,...extra}),signal:AbortSignal.timeout(9000)})
+ let res=await fetch(vercelGame||'/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,key,code:g?.code,...extra}),signal:AbortSignal.timeout(9000)})
  let data=await res.json()
- if(data.error){if(action!=='read')msg(data.error);return false}
+ if(data.error){
+ if(action!=='read')msg(data.error)
+ else if(res.status===400){g.expired=true;put('current',g);render();msg(data.error)}
+ return false
+ }
  offset=data.now-Date.now();g=data;offline=false;selected=g.me;persist();return true
  }catch(e){offline=true;if(action!=='read')msg('Could not sync with the group. Check your connection and try again.');return false}finally{busy=false}
 }
@@ -190,12 +196,17 @@ function checklist(finds,player){
 function render(){
  if(atIntro)return titleScreen(true)
  if(!g)return home()
+ if(g.expired){
+ titleScreen(false)
+ page.innerHTML='<h2>Walk unavailable</h2><p>This room has expired or is no longer available. Keep your saved finds and return to setup.</p><button class=primary onclick="archive()">Save journal &amp; return</button>'
+ return
+ }
  titleScreen(false)
  $('hero').hidden=true
  const progress=checklist(g.finds,selected)
  let done=over(),rank=g.teams.map((n,i)=>({n,sum:g.finds.filter(f=>f.i===i).reduce((a,f)=>a+f.points,0)})).sort((a,b)=>b.sum-a.sum)
  let winners=rank.filter(t=>t.sum===rank[0].sum).map(t=>esc(t.n)).join(' &amp; ')
- page.innerHTML=`${g.code?`<div class=line><b>${g.owner?'Host':'Player'} · ${esc(g.teams[g.me])}</b><small id=sync>${offline?'Reconnecting…':'Group walk'}</small></div>`:''}
+ page.innerHTML=`${g.code?`<div class=line><b>${g.owner?'Host':'Player'} · ${esc(g.teams[g.me])}</b><small id=sync>${offline?'Reconnecting…':'Group walk'}</small>${!done?button('Refresh','poll()'):''}</div>`:''}
  ${!g.end?`${g.owner?'<div class=tag>Step 5 of 5 · Invite and start</div>':''}<h2 style="margin-top:20px">${g.owner?'Waiting for players':'You’re in!'}</h2>
  <p>${g.minutes} minutes · Timer hasn’t started</p>
  ${g.owner?`<p>Players can open the walk link or choose <b>Join by code</b> and type this code.</p><div class="center big">${g.code}</div><div class=center>${button('Copy walk link','copyInvite()')}</div>${accessNote}`:'<p>Stay on this page. Your timer starts automatically when the host taps <b>Start together</b>.</p>'}
@@ -381,8 +392,13 @@ if(online)window.addEventListener('hashchange',()=>{
  walkCode=invite();choose(2)
 })
 render();setInterval(clock,1000)
-async function poll(){if(g?.code&&!document.hidden&&!busy&&(!over()||!g.final)){
- if(await remote('read')){if(g.end&&g.now>=g.end)g.final=true}else if($('sync'))$('sync').textContent='Reconnecting…'
+async function poll(){if(g?.code&&!g.expired&&!atIntro&&!document.hidden&&!busy&&(!over()||!g.final)){
+ if(await remote('read')){if(g.end&&g.now>=g.end){g.final=true;put('current',g)}}else if($('sync'))$('sync').textContent='Reconnecting…'
 }}
-setInterval(poll,5000);poll()
+let lastRead=0
+setInterval(()=>{
+ if(Date.now()-lastRead>=(g?.end?30000:8000)){lastRead=Date.now();poll()}
+},1000)
+if(online&&document.addEventListener)document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})
+poll()
 if(hosted&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
