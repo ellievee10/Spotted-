@@ -76,12 +76,38 @@ function modeHelp(){
  if(g.end)return '<p class="notice"><b>Group walk · joining closed</b><br>New players can join the next walk before the timer starts.</p>'
  return '<p class="notice">The timer hasn’t started. Only the host can start it.</p>'
 }
-async function copyInvite(){
- const url=location.origin+location.pathname+'#join='+g.code
- try{await navigator.clipboard.writeText(url);msg('Walk link copied. Share it before you start.')}
- catch{pop('Copy this link','<p>Give this link to your group before starting.</p><input readonly aria-label="Walk link" onclick="this.select()" value="'+esc(url)+'">')}
+function invitationText(room){
+ const link=location.origin+location.pathname+'#join='+room.code
+ return `${room.teams[0]} invited you to play Spotted! 🌲
+
+Join a ${room.minutes}-minute nature hunt. Look for birds, plants and other wildlife on your walk. Identify different species to earn points. Highest score wins!
+
+Open the link and enter a nickname before the host starts. No download or account needed.
+
+${link}
+Walk code: ${room.code}`
 }
-const hostHelp='Enter your nickname or team, choose a time and tap <b>Create walk code</b>. Give the eight-character code to your group. Wait for every name to appear before tapping <b>Start together</b>.'
+async function copyInvite(){
+ const text=invitationText(g)
+ try{await navigator.clipboard.writeText(text);msg('Invitation copied. Paste it into a message to your friends.')}
+ catch{pop('Copy invitation','<p>Select the text below and copy it into your message.</p><textarea readonly style="width:100%;font:inherit" rows="12" aria-label="Invitation" onclick="this.select()">'+esc(text)+'</textarea>')}
+}
+async function shareInvite(){
+ try{await navigator.share({title:'Join me for Spotted!',text:invitationText(g)})}
+ catch(e){if(e.name!=='AbortError')msg('Couldn’t open sharing. Try Copy invitation.')}
+}
+async function showInvitation(code){
+ const heading=$('invitationHost')
+ if(!heading||!vercelGame||typeof fetch==='undefined')return
+ try{
+ const response=await fetch(vercelGame,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'preview',key,code}),signal:AbortSignal.timeout(8000)})
+ const info=await response.json()
+ if(heading!==$('invitationHost')||code!==walkCode)return
+ if(response.ok)heading.textContent=info.host+' invited you to a '+info.minutes+'-minute nature hunt.'
+ else if(response.status===400)heading.textContent=info.error
+ }catch{ /* The game explanation and prefilled code work without a preview. */ }
+}
+const hostHelp='Enter your nickname or team, choose a time and tap <b>Create walk code</b>. Tap <b>Copy invitation</b> and paste the message into your group chat. Wait for every name to appear before tapping <b>Start together</b>.'
 const joinHelp='Ask the host for the eight-character code. Enter a unique nickname or team and the code, then tap <b>Join walk</b> before the timer starts.'
 function rules(){pop('How to play',`${modeHelp()}<h3>One phone</h3><p>Add a name for each player or team. Choose 30, 60 or 90 minutes and tap <b>Start walk on this phone</b>. Pass the phone and select the right name for each find. No code needed.</p>
 ${online?`<h3>Separate phones</h3><p>Each phone needs internet. One person hosts. Everyone else enters the host’s code before the timer starts.</p><p><b>Host a walk.</b> ${hostHelp}</p><p><b>Join by code.</b> ${joinHelp}</p><p>Friends saves nicknames on this device. It doesn’t send invitations.</p>`:''}
@@ -139,7 +165,10 @@ function home(){
  ${host?accessNote:''}`
  action=joining?'Review walk':'Choose walk length'
  }else if(joining&&step===1){
- body=`<h2>What’s the walk code?</h2><p>${invite()?'Your invitation filled in the code. Check it below.':'Ask the host for the eight-character code. Join before the timer starts.'}</p>
+ body=`${invite()?`<div class=tag>You're invited</div><h2>Play Spotted!</h2>
+ <p><strong id=invitationHost>Join your friends for a nature hunt.</strong></p>
+ <p>On your walk, look for birds, plants, trees, fungi and insects. Identify different species to earn points. Highest score wins!</p>
+ <p>Your code is filled in. Choose a nickname and tap <b>Join walk</b> before the host starts. You’ll need internet, but no account or download.</p>`:'<h2>What’s the walk code?</h2><p>Ask the host for the eight-character code. Join before the timer starts.</p>'}
  <label>Walk code<input id=code value="${esc(walkCode)}" oninput="walkCode=this.value" maxlength=8 minlength=8 required spellcheck=false placeholder="8 characters" autocapitalize=characters></label>${accessNote}`
  action='Enter your name'
  }else if(step===2){
@@ -155,6 +184,7 @@ function home(){
  page.innerHTML=`<div class=line>${step>1?backButton('goStep(step-1)'):online?backButton('choose(null)'):button('Home','showIntro()')}<b>${title}</b></div>
  <div class=tag>Step ${step+Number(online)} of ${3+Number(online)+Number(host)}</div>
  <form onsubmit="advance(event)">${body}<button class="primary orange">${action}</button></form>`
+ if(joining&&step===1&&invite())showInvitation(walkCode)
 }
 async function remote(action,extra={}){
  if(busy){msg('Sync in progress. Try again in a moment.');return false}
@@ -209,7 +239,7 @@ function render(){
  page.innerHTML=`${g.code?`<div class=line><b>${g.owner?'Host':'Player'} · ${esc(g.teams[g.me])}</b><small id=sync>${offline?'Reconnecting…':'Group walk'}</small>${!done?button('Refresh','poll()'):''}</div>`:''}
  ${!g.end?`${g.owner?'<div class=tag>Step 5 of 5 · Invite and start</div>':''}<h2 style="margin-top:20px">${g.owner?'Waiting for players':'You’re in!'}</h2>
  <p>${g.minutes} minutes · Timer hasn’t started</p>
- ${g.owner?`<p>Players can open the walk link or choose <b>Join by code</b> and type this code.</p><div class="center big">${g.code}</div><div class=center>${button('Copy walk link','copyInvite()')}</div>${accessNote}`:'<p>Stay on this page. Your timer starts automatically when the host taps <b>Start together</b>.</p>'}
+ ${g.owner?`<p>Send this invitation to your group before you start.</p><div class="notice" style="white-space:pre-line;overflow-wrap:anywhere">${esc(invitationText(g))}</div><div class=row>${button('Copy invitation','copyInvite()',true)}${navigator.share?button('Share invitation','shareInvite()'):''}</div>${accessNote}`:'<p>Stay on this page. Your timer starts automatically when the host taps <b>Start together</b>.</p>'}
  <h3>Joined (${g.teams.length})</h3>
  ${g.teams.map((n,i)=>`<div class=item>${esc(n)}${i===g.me?' (you)':''}${i===0?' · Host':''}</div>`).join('')}
  ${g.owner?`<p>Check that everyone is listed. <b>Starting locks the group.</b> Nobody can join later.</p><button class=primary onclick="confirmStart()">Start together</button>`:''}`

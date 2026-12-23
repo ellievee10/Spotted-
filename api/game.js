@@ -29,7 +29,7 @@ export default async function game(req,res) {
   if(req.headers['content-type']?.split(';')[0]!=='application/json')return fail(415,'Expected JSON.')
   if(req.headers['sec-fetch-site']==='cross-site')return fail(403,'Open Spotted! to play.')
   const b=req.body
-  if(!b||JSON.stringify(b).length>2048||!['host','join','read','start','finish','save'].includes(b.action)
+  if(!b||JSON.stringify(b).length>2048||!['host','join','preview','read','start','finish','save'].includes(b.action)
      ||typeof b.key!=='string'||!/^[a-f0-9-]{36}$/.test(b.key)
      ||(b.action!=='host'&&typeof b.code!=='string')
      ||(b.action==='save'&&typeof b.id!=='string'))return fail(400,'Check the walk details.')

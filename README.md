@@ -11,7 +11,7 @@ Choose **One phone**, add each player or team, pick the length and tap **Start w
 Everyone needs internet access and permission to open the site. A walk code does not grant site access. Each phone plays as one person or team.
 
 1. One person chooses **Host a walk**, enters a name, selects a duration and taps **Create walk code**.
-2. The host can use **Copy walk link** to fill in the code on another phone or give the group the eight-character code. The link does not grant site access. The timer has not started yet.
+2. The host can use **Copy invitation** to copy a message with the host nickname, duration, rules, link and code or give the group the eight-character code. The link does not grant site access. The timer has not started yet.
 3. Other players open Spotted! and choose **Join by code**. Each enters the code, adds a distinct nickname or team name, reviews the walk and taps **Join walk**.
 4. The host checks the roster and taps **Start together**. Joining closes immediately. Up to 20 phones can participate, including the host.
 

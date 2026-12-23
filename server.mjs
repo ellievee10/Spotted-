@@ -39,6 +39,10 @@ export async function api(b,store){
  if(!host&&!old)throw new GameError('Walk not found. Check the code.')
  let g=old?await old.json():null
  if(g&&now-g.created>86400000){await store.delete(path);throw new GameError('Walk expired.')}
+ if(b.action==='preview'){
+ if(g.end)throw new GameError('Joining is closed. Ask the host for a new invitation.')
+ return {host:g.teams[0].name,minutes:g.minutes}
+ }
  if(b.action!=='read'){
  g=apply(g,b,now);g.created??=now
  if(!await store.put(path,JSON.stringify(g),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}}))continue
