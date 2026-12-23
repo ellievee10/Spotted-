@@ -111,8 +111,8 @@ async function showInvitation(code){
 }
 const hostHelp='Enter your nickname or team, choose a time and tap <b>Create walk code</b>. Tap <b>Copy invitation</b> and paste the message into your group chat. Wait for every name to appear before tapping <b>Start together</b>.'
 const joinHelp='Ask the host for the eight-character code. Enter a unique nickname or team and the code, then tap <b>Join walk</b> before the timer starts.'
-function rules(){pop('How to play',`${modeHelp()}<h3>One phone</h3><p>Add a name for each player or team. Choose 30, 60 or 90 minutes and tap <b>Start walk on this phone</b>. Pass the phone and select the right name for each find. No code needed.</p>
-${online?`<h3>Separate phones</h3><p>Each phone needs Wi-Fi or cellular data. One person hosts. Everyone else enters the host’s code before the timer starts.</p><p><b>Host a walk.</b> ${hostHelp}</p><p><b>Join by code.</b> ${joinHelp}</p><p>Friends saves nicknames on this device. It doesn’t send invitations.</p>`:''}
+function rules(){pop('How to play',`${modeHelp()}<h3>Solo or shared</h3><p>Add a name for each player or team. Choose 30, 60 or 90 minutes and tap <b>Start walk on this phone</b>. Pass the phone and select the right name for each find. No code needed. Once loaded, the game saves finds and photos in this browser even when offline.</p>
+${online?`<h3>Group play</h3><p>Each phone needs Wi-Fi or cellular data. One person hosts. Everyone else enters the host’s code before the timer starts.</p><p><b>Host a walk.</b> ${hostHelp}</p><p><b>Join a walk.</b> ${joinHelp}</p><p>Friends saves nicknames on this device. It doesn’t send invitations.</p>`:''}
 <h3>Find and score</h3><p>Look for a bird, plant, tree, fungus and insect. Tracks and mosses are optional. Photograph from a distance and leave everything in place.</p>
 <p>Tap <b>Log a find</b>. Choose a category and enter a species or description. Save uncertain finds for zero points. Tap <b>Edit</b> before time runs out to update them.</p>
 <p>Once you’ve checked the species, choose <b>Yes, I checked it</b>, enter your source and choose 1–10 points. Agree on points as a group. Count each species once per team, even under different names.</p>
@@ -147,16 +147,25 @@ function advance(e){
 function home(){
  titleScreen(false)
  if(mode===null){
- page.innerHTML=`${atIntro?'<button class="choice orange" onclick="resumeWalk()"><strong>Resume walk</strong><span>The timer keeps running here. Return to the walk to finish or view results.</span></button>':''}<div class=tag>Step 1 · Choose how to play</div><h2>How are you playing?</h2>
- <button class="choice active" onclick="choose(0)"><strong>One phone</strong><span>Play solo or pass one phone around. Works offline once loaded.</span></button>
- <div class=tag>Separate phones · Wi-Fi or cellular data required</div>
- <button class=choice onclick="choose(1)"><strong>Host a walk</strong><span>Create a code and wait for everyone to join.</span></button>
- <button class=choice onclick="choose(2)"><strong>Join by code</strong><span>Enter the code from your host before the walk starts.</span></button>
+ page.innerHTML=`<h2>How are you playing?</h2>
+ <section class="play-mode" aria-labelledby="solo-title">
+ <h3 id="solo-title">Solo or shared</h3>
+ <p>Works offline once loaded.</p>
+ <div class="play-options">
+ <button class="choice" onclick="choose(0)"><strong>Play on one phone</strong><span>Play alone or take turns with friends.</span></button>
+ </div></section>
+ <section class="play-mode" aria-labelledby="group-title">
+ <h3 id="group-title">Group play</h3>
+ <p>Wi-Fi or cellular data required on each phone.</p>
+ <div class="play-options">
+ <button class="choice" onclick="choose(1)"><strong>Host a walk</strong><span>Create a game and invite friends.</span></button>
+ <button class="choice" onclick="choose(2)"><strong>Join a walk</strong><span>Enter the code from your host.</span></button>
+ </div></section>
  ${accessNote}`
  return
  }
  const joining=mode===2, host=mode===1, nameStep=joining?2:1
- const title=['One phone','Host a walk','Join by code'][mode]
+ const title=['One phone','Host a walk','Join a walk'][mode]
  const players=names.slice(0,mode?1:undefined)
  let body,action
  if(step===nameStep){
@@ -185,7 +194,7 @@ function home(){
  action=['Start walk on this phone','Create walk code','Join walk'][mode]
  }
  page.innerHTML=`<div class=line>${step>1?backButton('goStep(step-1)'):online?backButton('choose(null)'):button('Home','showIntro()')}<b>${title}</b></div>
- <div class=tag>Step ${step+Number(online)} of ${3+Number(online)+Number(host)}</div>
+ <div class=tag>Step ${step} of ${3+Number(host)}</div>
  <form onsubmit="advance(event)">${body}<button class="primary orange">${action}</button></form>`
  if(joining&&step===1&&invite())showInvitation(walkCode)
 }
@@ -240,7 +249,7 @@ function render(){
  let done=over(),rank=g.teams.map((n,i)=>({n,sum:g.finds.filter(f=>f.i===i).reduce((a,f)=>a+f.points,0)})).sort((a,b)=>b.sum-a.sum)
  let winners=rank.filter(t=>t.sum===rank[0].sum).map(t=>esc(t.n)).join(' &amp; ')
  page.innerHTML=`${g.code?`<div class=line><b>${g.owner?'Host':'Player'} · ${esc(g.teams[g.me])}</b><small id=sync>${offline?'Reconnecting…':'Group walk'}</small>${!done?button('Refresh','poll()'):''}</div>`:''}
- ${!g.end?`${g.owner?'<div class=tag>Step 5 of 5 · Invite and start</div>':''}<h2 style="margin-top:20px">${g.owner?'Waiting for players':'You’re in!'}</h2>
+ ${!g.end?`${g.owner?'<div class=tag>Step 4 of 4 · Invite and start</div>':''}<h2 style="margin-top:20px">${g.owner?'Waiting for players':'You’re in!'}</h2>
  <p>${g.minutes} minutes · Timer hasn’t started</p>
  ${g.owner?`<p>Send this invitation to your group before you start.</p><div class="notice" style="white-space:pre-line;overflow-wrap:anywhere">${esc(invitationText(g))}</div><div class=row>${button('Copy invitation','copyInvite()',true)}${navigator.share?button('Share invitation','shareInvite()'):''}</div>${accessNote}`:'<p>Stay on this page. Your timer starts automatically when the host taps <b>Start together</b>.</p>'}
  <h3>Joined (${g.teams.length})</h3>

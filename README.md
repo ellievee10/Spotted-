@@ -4,7 +4,7 @@ A nature hunt for individuals or teams. Pick **30, 60 or 90 minutes**. The defau
 
 ## Play on one phone
 
-Choose **One phone**, add each player or team, pick the length and tap **Start walk on this phone**. Pass the phone and select the right player when logging a find. No code is needed. **Friends** remembers nicknames in this browser.
+Choose **Play on one phone**, add each player or team, pick the length and tap **Start walk on this phone**. Pass the phone and select the right player when logging a find. No code is needed. **Friends** remembers nicknames in this browser.
 
 ## Play on separate phones
 
@@ -12,7 +12,7 @@ Everyone needs internet access and permission to open the site. A walk code does
 
 1. One person chooses **Host a walk**, enters a name, selects a duration and taps **Create walk code**.
 2. The host can use **Copy invitation** to copy a message with the host nickname, duration, rules, link and code or give the group the eight-character code. The link does not grant site access. The timer has not started yet.
-3. Other players open Spotted! and choose **Join by code**. Each enters the code, adds a distinct nickname or team name, reviews the walk and taps **Join walk**.
+3. Other players open Spotted! and choose **Join a walk**. Each enters the code, adds a distinct nickname or team name, reviews the walk and taps **Join walk**.
 4. The host checks the roster and taps **Start together**. Joining closes immediately. Up to 20 phones can participate, including the host.
 
 If a player is missing, check that they used the right code before starting. If the timer has started, use a new walk to include late arrivals. The host can finish early. Keep the same browser throughout the game.
