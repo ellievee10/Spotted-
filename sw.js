@@ -1,5 +1,16 @@
-const cacheName='spotted-v14'
-self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.add('/'))))
+const cacheName='spotted-v15'
+const assets=['/app.js','/spotted.svg','/ppw.svg','/favicon.png','/apple-touch-icon.png']
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(cacheName)
+ const page=await fetch('/')
+ if(!page.ok)throw Error('Could not load the game')
+ if((await page.clone().text()).includes('data-static="true"'))await cache.addAll(assets)
+ await cache.put('/',page)
+})()))
 self.addEventListener('fetch',e=>{
- if(e.request.mode==='navigate'&&e.request.method==='GET')e.respondWith(fetch(e.request).catch(()=>caches.match('/')))
+ const url=new URL(e.request.url)
+ if(e.request.method!=='GET'||url.origin!==self.location.origin)return
+ const path=e.request.mode==='navigate'?'/':url.pathname
+ if(path!=='/'&&!assets.includes(path))return
+ e.respondWith(fetch(e.request).catch(async()=> (await caches.open(cacheName)).match(path)))
 })

@@ -8,7 +8,7 @@ if(existsSync('.openai/hosting.json')){
 }
 const icons={'/favicon.svg':encoded('spotted.svg'),'/favicon.png':encoded('favicon.png'),'/apple-touch-icon.png':encoded('apple-touch-icon.png')}
 const mark='data:image/svg+xml;base64,'+icons['/favicon.svg']
-const html=read('index.html').replace('/*APP*/',()=>read('app.js')).replaceAll('LOGO_DATA',mark).replace('SPONSOR_DATA','data:image/svg+xml;base64,'+encoded('ppw.svg'))
+const html=read('index.html').replace('<script src="app.js" data-static="true"></script>',()=>'<script>'+read('app.js')+'</script>').replaceAll('spotted.svg',mark).replace('ppw.svg','data:image/svg+xml;base64,'+encoded('ppw.svg'))
 let offline=html
 for(const [path,value] of Object.entries(icons))offline=offline.replace(path,'data:image/'+(path.endsWith('.svg')?'svg+xml':'png')+';base64,'+value)
 writeFileSync('dist/Spotted!.html',offline)

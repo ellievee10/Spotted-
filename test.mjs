@@ -102,3 +102,15 @@ assert.equal(context.checkedSource(),'My guide')
 elements.source.value='Field guide'
 assert.equal(context.checkedSource(),'Field guide')
 console.log('source dropdown tests passed')
+const rootPage=readFileSync('index.html','utf8')
+assert.ok(!/LOGO_DATA|SPONSOR_DATA|\/\*APP\*\//.test(rootPage))
+assert.match(rootPage,/<script src="app.js" data-static="true"><\/script>/)
+for(const [,path] of rootPage.matchAll(/(?:src|href)="([^"]+\.(?:js|svg|png))"/g)){
+ assert.ok(readFileSync(path.replace(/^\//,'')).length)
+}
+const staticPage={...browser,document:{...browser.document,currentScript:{dataset:{static:'true'}}}}
+runInNewContext(readFileSync('app.js','utf8'),staticPage)
+staticPage.resumeWalk()
+assert.match(elements.page.innerHTML,/Who’s playing/)
+assert.doesNotMatch(elements.page.innerHTML,/Host a walk/)
+console.log('static entry point and assets passed')

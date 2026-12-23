@@ -82,7 +82,8 @@ const guides='<p><a target="_blank" rel="noopener" href="https://www.merlinbirds
 function pop(title,body){modal.innerHTML='<div class="line"><h2>'+title+'</h2><button class="link" aria-label="Close" onclick="modal.close()">✕</button></div>'+body+'<div id="error" role="alert"></div>';modal.showModal();modal.scrollTop=0}
 let timeout
 function msg(s){if(modal.open){const alert=$('error');alert.textContent=s;alert.scrollIntoView({block:'center'});return}$('toast').textContent=s;clearTimeout(timeout);timeout=setTimeout(()=>$('toast').textContent='',4500)}
-const online=location.protocol!=='file:'
+const hosted=location.protocol!=='file:'
+const online=hosted&&document.currentScript?.dataset?.static!=='true'
 const invite=()=>online&&/^#join=[A-Z2-9]{8}$/i.test(location.hash)?location.hash.slice(6).toUpperCase():''
 let step=1,walkCode=invite()
 mode=online?(walkCode?2:null):0
@@ -251,7 +252,7 @@ function render(){
  <h3>Joined (${g.teams.length})</h3>
  ${g.teams.map((n,i)=>`<div class=item>${esc(n)}${i===g.me?' (you)':''}${i===0?' · Host':''}</div>`).join('')}
  ${g.owner?`<p>Check that everyone is listed. <b>Starting locks the group.</b> Nobody can join later.</p><button class=primary onclick="confirmStart()">Start together</button>`:''}`
- :`${done?`<div class="badge center"><img alt="" src="LOGO_DATA"><div class=tag>Spotted!</div><h2>${rank[0].sum?'Trail champion':'Walk complete'}</h2><strong style="max-width:190px">${rank[0].sum?winners:'Field explorer'}</strong><b>${rank[0].sum} ${rank[0].sum===1?'point':'points'}</b></div><div class=center>${button('Print badge','window.print()')}</div>`:`<div class=line>${online&&!g.code?button('Home','showIntro()'):''}<div class=tag>${g.code?'Group walk · joining closed':'One phone · no walk code'}</div></div><small>${g.code?'New players can join the next walk.':'Pass this device to log finds. Other phones cannot join.'}</small>${online&&!g.code?button('How do I switch?','rules()'):''}<div class="line item"><span id=clock class=clock></span>${g.owner?button('Finish walk','finish()'):''}</div><h2 style="margin-top:18px">What did you spot?</h2><p>Tap a category below to add a find. You can add more than one species in each category.</p>`}
+ :`${done?`<div class="badge center"><img alt="" src="spotted.svg"><div class=tag>Spotted!</div><h2>${rank[0].sum?'Trail champion':'Walk complete'}</h2><strong style="max-width:190px">${rank[0].sum?winners:'Field explorer'}</strong><b>${rank[0].sum} ${rank[0].sum===1?'point':'points'}</b></div><div class=center>${button('Print badge','window.print()')}</div>`:`<div class=line>${online&&!g.code?button('Home','showIntro()'):''}<div class=tag>${g.code?'Group walk · joining closed':'One phone · no walk code'}</div></div><small>${g.code?'New players can join the next walk.':'Pass this device to log finds. Other phones cannot join.'}</small>${online&&!g.code?button('How do I switch?','rules()'):''}<div class="line item"><span id=clock class=clock></span>${g.owner?button('Finish walk','finish()'):''}</div><h2 style="margin-top:18px">What did you spot?</h2><p>Tap a category below to add a find. You can add more than one species in each category.</p>`}
  <div class=tag>Discovery checklist</div>${g.teams.length>1&&!g.code?`<select aria-label="Checklist player" onchange="selected=+this.value;render()">${options(g.teams,selected)}</select>`:''}
  <p><b>${esc(g.teams[selected])} · ${progress.count} of 5 main categories</b></p>
  <div class=categories>${cats.map((n,i)=>{
@@ -434,4 +435,4 @@ async function poll(){if(g?.code&&!document.hidden&&!busy&&(!over()||!g.final)){
  if(await remote('read')){if(g.end&&g.now>=g.end)g.final=true}else if($('sync'))$('sync').textContent='Reconnecting…'
 }}
 setInterval(poll,5000);poll()
-if(online&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
+if(hosted&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
