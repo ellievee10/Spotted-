@@ -129,3 +129,13 @@ console.log('Vercel multiplayer controls passed')
 const text=ui("invitationText({teams:['Ellie'],minutes:30,code:'ABCDEFGH'})")
 assert.match(text,/Ellie invited you.*30-minute nature hunt.*nickname.*#join=ABCDEFGH.*Walk code: ABCDEFGH/s)
 console.log('invitation and limited room preview passed')
+const preview=readFileSync('spotted-og.png')
+assert.equal(preview.readUInt32BE(16),1200)
+assert.equal(preview.readUInt32BE(20),630)
+for(const tag of ['property="og:image"','name="twitter:image"']){
+ assert.ok(rootPage.includes(tag+' content="https://spotted-mauve.vercel.app/spotted-og.png"'))
+}
+const ico=readFileSync('favicon.ico')
+assert.equal(ico.readUInt16LE(2),1)
+assert.deepEqual(Array.from({length:ico.readUInt16LE(4)},(_,i)=>ico[6+i*16]),[16,32,48,64])
+console.log('Social card and favicon tests passed')

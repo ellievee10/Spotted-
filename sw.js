@@ -1,5 +1,5 @@
-const cacheName='spotted-v18'
-const assets=['/app.js','/spotted.svg','/ppw.svg','/favicon.png','/apple-touch-icon.png']
+const cacheName='spotted-v19'
+const assets=['/app.js','/spotted.svg','/ppw.svg','/favicon.ico','/favicon.svg','/favicon.png','/apple-touch-icon.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
  const page=await fetch('/')

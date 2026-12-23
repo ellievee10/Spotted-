@@ -61,7 +61,7 @@ export default {async fetch(req,env){
  }catch(e){return Response.json({error:e.message},{status:400})}
  }
  const path=new URL(req.url).pathname
- if(Object.hasOwn(ICONS,path))return new Response(Uint8Array.from(atob(ICONS[path]),c=>c.charCodeAt(0)),{headers:{'Content-Type':path.endsWith('.svg')?'image/svg+xml':'image/png'}})
+ if(Object.hasOwn(ICONS,path))return new Response(Uint8Array.from(atob(ICONS[path]),c=>c.charCodeAt(0)),{headers:{'Content-Type':path.endsWith('.svg')?'image/svg+xml':path.endsWith('.ico')?'image/x-icon':'image/png'}})
  if(path==='/sw.js')return new Response(SW,{headers:{'Content-Type':'text/javascript'}})
  return new Response(HTML,{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}})
 }}
