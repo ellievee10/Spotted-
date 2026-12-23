@@ -112,7 +112,7 @@ async function showInvitation(code){
 const hostHelp='Enter your nickname or team, choose a time and tap <b>Create walk code</b>. Tap <b>Copy invitation</b> and paste the message into your group chat. Wait for every name to appear before tapping <b>Start together</b>.'
 const joinHelp='Ask the host for the eight-character code. Enter a unique nickname or team and the code, then tap <b>Join walk</b> before the timer starts.'
 function rules(){pop('How to play',`${modeHelp()}<h3>One phone</h3><p>Add a name for each player or team. Choose 30, 60 or 90 minutes and tap <b>Start walk on this phone</b>. Pass the phone and select the right name for each find. No code needed.</p>
-${online?`<h3>Separate phones</h3><p>Each phone needs internet. One person hosts. Everyone else enters the host’s code before the timer starts.</p><p><b>Host a walk.</b> ${hostHelp}</p><p><b>Join by code.</b> ${joinHelp}</p><p>Friends saves nicknames on this device. It doesn’t send invitations.</p>`:''}
+${online?`<h3>Separate phones</h3><p>Each phone needs Wi-Fi or cellular data. One person hosts. Everyone else enters the host’s code before the timer starts.</p><p><b>Host a walk.</b> ${hostHelp}</p><p><b>Join by code.</b> ${joinHelp}</p><p>Friends saves nicknames on this device. It doesn’t send invitations.</p>`:''}
 <h3>Find and score</h3><p>Look for a bird, plant, tree, fungus and insect. Tracks and mosses are optional. Photograph from a distance and leave everything in place.</p>
 <p>Tap <b>Log a find</b>. Choose a category and enter a species or description. Save uncertain finds for zero points. Tap <b>Edit</b> before time runs out to update them.</p>
 <p>Once you’ve checked the species, choose <b>Yes, I checked it</b>, enter your source and choose 1–10 points. Agree on points as a group. Count each species once per team, even under different names.</p>
@@ -148,8 +148,8 @@ function home(){
  titleScreen(false)
  if(mode===null){
  page.innerHTML=`${atIntro?'<button class="choice orange" onclick="resumeWalk()"><strong>Resume walk</strong><span>The timer keeps running here. Return to the walk to finish or view results.</span></button>':''}<div class=tag>Step 1 · Choose how to play</div><h2>How are you playing?</h2>
- <button class="choice active" onclick="choose(0)"><strong>One phone</strong><span>Play solo or pass one phone around. No code needed.</span></button>
- <div class=tag>Separate phones · internet required</div>
+ <button class="choice active" onclick="choose(0)"><strong>One phone</strong><span>Play solo or pass one phone around. Works offline once loaded.</span></button>
+ <div class=tag>Separate phones · Wi-Fi or cellular data required</div>
  <button class=choice onclick="choose(1)"><strong>Host a walk</strong><span>Create a code and wait for everyone to join.</span></button>
  <button class=choice onclick="choose(2)"><strong>Join by code</strong><span>Enter the code from your host before the walk starts.</span></button>
  ${accessNote}`
@@ -170,7 +170,7 @@ function home(){
  body=`${invite()?`<div class=tag>You're invited</div><h2>Play Spotted!</h2>
  <p><strong id=invitationHost>Join your friends for a nature hunt.</strong></p>
  <p>On your walk, look for birds, plants, trees, fungi and insects. Identify different species to earn points. Highest score wins!</p>
- <p>Your code is filled in. Choose a nickname and tap <b>Join walk</b> before the host starts. You’ll need internet, but no account or download.</p>
+ <p>Your code is filled in. Choose a nickname and tap <b>Join walk</b> before the host starts. You’ll need Wi-Fi or cellular data. No account or download needed.</p>
  <small>Brought to you by <a href="https://www.pollinatorpowerworks.org/" target="_blank" rel="noopener noreferrer">Pollinator PowerWorks</a>. Concept by Ron Martino of <a href="https://www.aces-alliance.org/" target="_blank" rel="noopener noreferrer">ACES</a>.</small>`:'<h2>What’s the walk code?</h2><p>Ask the host for the eight-character code. Join before the timer starts.</p>'}
  <label>Walk code<input id=code value="${esc(walkCode)}" oninput="walkCode=this.value" maxlength=8 minlength=8 required spellcheck=false placeholder="8 characters" autocapitalize=characters></label>${accessNote}`
  action='Enter your name'
